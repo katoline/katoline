@@ -1,4 +1,5 @@
 ---
+
 name: anime-list
 description: src/anime-list/anime-list.md に書かれたアニメのタイトルを src/anime-list/anime-list.ts の OldWatchAnimes 配列へ転記し、転記後に anime-list.md を空にする。「アニメリストを転記して」「anime-list.md を反映して」などの依頼や /anime-list 実行時に使用。
 ---
