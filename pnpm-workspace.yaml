@@ -9,3 +9,11 @@ allowBuilds:
 # 推移依存の脆弱性対応（anymatch@3 経由の picomatch 2.x を修正版以上に固定）
 overrides:
   picomatch@2: ^2.3.2
+
+# astro 7.5 の wasm32-wasi 用コンパイラーが @emnapi/runtime 2.0.0-beta を持ち込み、
+# @astrojs/astro2tsx（@emnapi/core 1.x 固定）の wasm-runtime の peer がそれに解決されて
+# astro check が落ちるため、astro2tsx に core と同じ版の runtime を持たせる
+packageExtensions:
+  "@astrojs/astro2tsx@0.1.2":
+    dependencies:
+      "@emnapi/runtime": 1.11.3
