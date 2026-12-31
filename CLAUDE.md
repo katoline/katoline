@@ -43,7 +43,7 @@ Layout.astro（HTML シェル・テーマ初期化・Google Fonts・SiteHeader�
 ├── SiteHeader.astro（サイト名 + ThemeToggle）
 └── ListPageLayout.astro（タイトル・戻るリンク・説明文の共通レイアウト）
     └── PlacesSection.astro（セクション見出し + リンクリスト。Place 型を export）
-        └── ListSectionTitle.astro（見出しと区切り線）
+        └── ListSectionTitle.astro（見出し）
 ```
 
 ブログ以外のリストページ（アニメ・生息地）はすべて `ListPageLayout` → `PlacesSection` の構成。新しいリストページを追加する場合もこのパターンに従う。ただし `old-watch-anime.astro` は検索付きの単純リスト（`OldWatchAnimes` の `<ul>`）で、PlacesSection を使わない例外。
@@ -58,13 +58,24 @@ Layout.astro（HTML シェル・テーマ初期化・Google Fonts・SiteHeader�
   - 新しく見たタイトルは `src/anime-list/anime-list.md`に1行1タイトルで書き、`/anime-list`（`.claude/skills/anime-list/`）で `OldWatchAnimes` 末尾へ転記する。転記後 md は空になる
 - **生息地データ**: `habitats.astro` 内に `Place[]` で直接定義
 
+### デザイン方針
+
+アニメ公式サイト風。部品のスタイルは `global.css` にある。
+
+- 色は写真の部屋の明かりから取った 4 色（`--night` / `--violet` / `--pink` / `--amber`）をベタ塗りで使う。光のにじみやぼかしは使わない
+- 斜めの角度は `--slant` に揃える。札は `.slant`、中身は `.unslant` で正立に戻す。網点は `.tone`
+- 欧文の大見出しと数字は `.display`（Barlow Condensed の斜体 800）、日本語は Noto Sans JP
+- ホームのキービジュアル（`.kv`）と下層の見出し帯（`.page-head`）は、テーマによらず同じ配色で固定
+- `public/kv.webp` はプロフィール写真を拡大して網点加工したもの（元が 256px のため、粗さをトーンで見せている）
+- ホームの件数と作品名は各ページのデータを import して出す（`pages-link.astro`）
+
 ### テーマシステム
 
 - `<html data-theme="dark"|"light">` 属性で制御、localStorage に保存
-- デフォルトはダークモード（暖色の紙面トークン。色は `global.css` の CSS 変数）
+- デフォルトはダークモード（夜の紫のトークン。色は `global.css` の CSS 変数）
 - FOUC 防止のため `Layout.astro` の `<head>` 内にインラインスクリプトでテーマを即時適用
 - Tailwind のダークモードは `tailwind.config.mjs` で `[data-theme="dark"]` セレクター戦略を使用
-- フォントは Google Fonts の Noto Sans JP（400 / 700）。serif は使わない
+- フォントは Google Fonts の Noto Sans JP（400 / 700 / 900）と、欧文見出し用の Barlow Condensed（斜体 800）。serif は使わない
 
 ### Tailwind CSS
 

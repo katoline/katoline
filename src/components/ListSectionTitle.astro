@@ -1,31 +1,18 @@
 ---
 interface Props {
   text: string;
-  withDivider?: boolean;
-  class?: string;
+  /** 大きく置く英字。飾りなので読み上げない */
+  en?: string;
   id?: string;
-  count?: number;
-  countSuffix?: string;
 }
 
-const {
-  text,
-  withDivider = false,
-  class: extraClass = '',
-  id,
-  count,
-  countSuffix = '件',
-} = Astro.props;
+const { text, en, id } = Astro.props;
 ---
 
-<div class={extraClass}>
-  <h2 id={id} class="text-lg font-bold tracking-wide text-foreground flex items-baseline gap-2">
+<div>
+  {en && <p class="display text-7xl uppercase sm:text-8xl lg:text-9xl" aria-hidden="true">{en}</p>}
+  <h2 id={id} class:list={['flex items-center gap-3 text-xl font-black text-foreground', en && 'mt-4']}>
+    <span class="slant h-5 w-2 shrink-0 bg-pink" aria-hidden="true"></span>
     {text}
-    {count != null && (
-      <span class="rounded-full border border-border px-2 py-0.5 text-xs font-normal tracking-normal text-muted">
-        {count}{countSuffix}
-      </span>
-    )}
   </h2>
-  {withDivider && <div class="mt-2 h-0.5 w-10 rounded-full bg-accent"></div>}
 </div>

@@ -9,7 +9,7 @@ import Layout from '../layouts/Layout.astro';
 // 例:
 // { label: 'アニメタイトル', href: 'https://example.com' }
 const lastSeasonTitle = '2026年夏アニメ';
-const lastSeasonAnimes: Place[] = [
+export const lastSeasonAnimes: Place[] = [
   { label: '転生したらスライムだった件 第4期', href: '' },
   { label: 'BLEACH 千年血戦篇', href: '' },
   { label: 'バンドリ！ ゆめ∞みた', href: '' },
@@ -59,6 +59,7 @@ const lastSeasonAnimes: Place[] = [
 >
   <ListPageLayout
     title="前期視聴アニメ"
+    en="Last Season"
     backHref="/"
     description="前期に視聴していたアニメのメモです。"
   >

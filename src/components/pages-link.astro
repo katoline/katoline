@@ -1,43 +1,101 @@
 ---
-import LinkCards, { type LinkCardItem } from './link-cards.astro';
+import { OldWatchAnimes } from '../anime-list/anime-list';
+import { lastSeasonAnimes } from '../anime-list/last-season-anime.astro';
+import { thisSeasonAnimes } from '../anime-list/watch-anime.astro';
+import { dartSpots, shopAreas } from '../pages/habitats.astro';
+import ListSectionTitle from './ListSectionTitle.astro';
 
-const pagesLinks: LinkCardItem[] = [
-  // {
-  //   name: "ブログ",
-  //   hint: "テックと感想",
-  //   url: "/blog",
-  // },
-  {
-    name: '生息地',
-    hint: 'よくいる場所',
-    url: '/habitats',
-    icon: 'map-pin',
-  },
-  {
-    name: '今期視聴アニメ',
-    hint: '今期のメモ',
-    url: '/watch-anime',
-    icon: 'tv',
-  },
+// 今期は先頭だけ見せ、残りは一覧ページへ送る
+const pickup = thisSeasonAnimes.slice(0, 8);
+
+const habitatCount =
+  dartSpots.length + shopAreas.reduce((sum, area) => sum + area.places.length, 0);
+
+const panels = [
+  { name: '生息地', count: habitatCount, href: '/habitats', color: 'var(--violet)', ink: '#fff' },
   {
     name: '前期視聴アニメ',
-    hint: '前期のメモ',
-    url: '/last-season-anime',
-    icon: 'calendar',
+    count: lastSeasonAnimes.length,
+    href: '/last-season-anime',
+    color: 'var(--pink)',
+    ink: 'var(--night)',
   },
   {
     name: '視聴履歴',
-    hint: '今まで見たアニメ・漫画',
-    url: '/old-watch-anime',
-    icon: 'history',
+    count: OldWatchAnimes.length,
+    href: '/old-watch-anime',
+    color: 'var(--amber)',
+    ink: 'var(--night)',
   },
   {
-    name: '神アニメ Top20',
-    hint: '個人的ランキング',
-    url: 'https://animestore.docomo.ne.jp/animestore/CF/mylist_detail?shareListId=gLbhU4RDbdTIETuo',
-    icon: 'trophy',
+    name: '神アニメ',
+    count: 'Top20',
+    href: 'https://animestore.docomo.ne.jp/animestore/CF/mylist_detail?shareListId=gLbhU4RDbdTIETuo',
+    // 地の色に埋もれないよう、テーマに応じて明暗を反転させる
+    color: 'var(--foreground)',
+    ink: 'var(--background)',
   },
 ];
 ---
 
-<LinkCards id="pages-title" title="Pages" links={pagesLinks} />
+<section
+  aria-labelledby="on-air-title"
+  class="mx-auto grid max-w-6xl grid-cols-1 gap-x-16 gap-y-10 py-20 max-[74rem]:mx-4 sm:py-28 lg:grid-cols-[22rem_minmax(0,1fr)]"
+>
+  <div class="lg:sticky lg:top-28 lg:self-start">
+    <ListSectionTitle id="on-air-title" text="今期視聴アニメ" en="On Air" />
+    <a
+      href="/watch-anime"
+      class="slant mt-8 ml-2 inline-block bg-foreground px-8 py-3 font-bold text-background transition-colors hover:bg-pink hover:text-night"
+    >
+      <span class="unslant block">全{thisSeasonAnimes.length}作品を見る</span>
+    </a>
+  </div>
+
+  {pickup.length === 0 ? (
+    <p class="text-muted">今期のリストは準備中です</p>
+  ) : (
+    <ul class="border-t border-border">
+      {pickup.map((anime) => (
+        <li class="enter border-b border-border text-lg font-bold sm:text-2xl">
+          {anime.href ? (
+            <a
+              href={anime.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="relative block truncate py-4 transition-[color,padding] duration-300 hover:pl-4 hover:text-accent"
+            >
+              {anime.label}<span class="sr-only">（新しいタブで開く）</span>
+            </a>
+          ) : (
+            <span class="block truncate py-4">{anime.label}</span>
+          )}
+        </li>
+      ))}
+    </ul>
+  )}
+</section>
+
+<nav class="overflow-hidden" aria-label="ページ一覧">
+  <div class="panels">
+    {panels.map((panel) => {
+      const external = panel.href.startsWith('https');
+
+      return (
+        <a
+          href={panel.href}
+          class="panel"
+          style={`--c: ${panel.color}; --ink: ${panel.ink}`}
+          {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+        >
+          <span class="panel-tone tone" aria-hidden="true"></span>
+          <span class="panel-body">
+            <span class="panel-name">{panel.name}</span>
+            <span class="panel-count display">{panel.count}</span>
+          </span>
+          {external && <span class="sr-only">（新しいタブで開く）</span>}
+        </a>
+      );
+    })}
+  </div>
+</nav>

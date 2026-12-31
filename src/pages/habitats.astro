@@ -3,13 +3,13 @@ import ListPageLayout from '../components/ListPageLayout.astro';
 import PlacesSection, { type Place } from '../components/PlacesSection.astro';
 import Layout from '../layouts/Layout.astro';
 
-const dartSpots: Place[] = [
+export const dartSpots: Place[] = [
   { label: 'myroom plus（松戸）', href: 'https://share.google/x63EvSUExJgrFeMFL' },
   { label: '快活CLUB（松戸）', href: 'https://share.google/QUc4Tv7vFOSEmdmlG' },
   { label: 'ポイント柏駅前店', href: 'https://share.google/NHq9041C33o3sWH8B' },
 ];
 
-const shopAreas: { id: string; title: string; places: Place[] }[] = [
+export const shopAreas: { id: string; title: string; places: Place[] }[] = [
   {
     id: 'tokyo',
     title: '東京',
@@ -68,13 +68,14 @@ const shopAreas: { id: string; title: string; places: Place[] }[] = [
 >
   <ListPageLayout
     title="生息地"
+    en="Habitats"
     backHref="/"
     description="よくいる場所と、よく行くお店のメモです。どこかで遭遇したら飯でも奢ってやるよ。"
   >
     <PlacesSection
       sectionId="dart-spots-heading"
       title="よくいるダーツスポット"
-      class="mb-10"
+      class="mb-16"
       areas={[
         {
           id: 'dart-spots',

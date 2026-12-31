@@ -12,6 +12,7 @@ const posts = await getPublishedPosts();
 >
   <ListPageLayout
     title="ブログ"
+    en="Blog"
     backHref="/"
   >
     {posts.length === 0 ? (
@@ -19,19 +20,19 @@ const posts = await getPublishedPosts();
         まだ記事がありません。
       </p>
     ) : (
-      <ul class="grid gap-3">
+      <ul class="border-t border-border">
         {posts.map((post: BlogEntry) => (
           <li>
             <a
               href={`/blog/${post.id}`}
-              class="card group flex flex-col gap-2 p-5 text-foreground transition-all duration-200 hover:-translate-y-0.5 hover:border-accent/50"
+              class="block border-b border-border py-8 transition-colors hover:border-accent hover:text-accent"
             >
               {post.data.date && (
-                <p class="text-xs tracking-wide text-muted">
+                <p class="text-sm text-muted tabular-nums">
                   {post.data.date.toLocaleDateString('ja-JP', { timeZone: 'UTC' })}
                 </p>
               )}
-              <h2 class="text-lg font-bold leading-snug group-hover:text-accent">
+              <h2 class="mt-2 text-xl leading-snug font-black sm:text-3xl sm:leading-snug">
                 {post.data.title}
               </h2>
             </a>

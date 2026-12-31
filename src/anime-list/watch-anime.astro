@@ -6,7 +6,7 @@ import Layout from '../layouts/Layout.astro';
 // 今期視聴アニメのリスト
 // 例:
 // { label: 'アニメタイトル', href: 'https://example.com' }
-const thisSeasonAnimes: Place[] = [
+export const thisSeasonAnimes: Place[] = [
   { label: 'アオのハコ Season2', href: 'https://aonohako-anime.com/' },
   { label: '帰還者の魔法は特別です 第2期', href: 'https://returners-magic.com/' },
   { label: '氷の城壁 第2期', href: 'https://korinojoheki-pr.com/' },
@@ -67,6 +67,7 @@ const thisSeasonAnimes: Place[] = [
 >
   <ListPageLayout
     title="今期視聴アニメ"
+    en="On Air"
     backHref="/"
     description="今期視聴しているアニメのメモです。"
   >

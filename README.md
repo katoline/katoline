@@ -62,12 +62,13 @@ pnpm lint:fix
 ├── .vscode/                  # エディタ設定
 ├── public/                   # 静的ファイル（画像、アイコンなど）
 │   ├── icon-dev.webp
+│   ├── kv.webp              # ホームのキービジュアル（写真を網点加工したもの）
 │   └── og.png                # OGP 画像（1200×630、英数字のみ）
 ├── src/
 │   ├── components/            # Astroコンポーネント
 │   │   ├── mdx/              # ブログ MDX から使うコンポーネント
 │   │   │   └── Details.astro
-│   │   ├── link-cards.astro  # アイコン付きリンクカードの共通部品（Pages / Tools）
+│   │   ├── link-cards.astro  # アイコン付きリンクカード（Tools）
 │   │   ├── ListPageLayout.astro
 │   │   ├── ListSectionTitle.astro
 │   │   ├── pages-link.astro  # ホームの Pages セクション（データ定義）

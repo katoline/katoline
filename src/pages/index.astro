@@ -1,47 +1,64 @@
 ---
+import { thisSeasonAnimes } from '../anime-list/watch-anime.astro';
 import PagesLinks from '../components/pages-link.astro';
 import SnsLinks from '../components/sns-link.astro';
 import ToolsLinks from '../components/tools-link.astro';
 import Layout from '../layouts/Layout.astro';
+
+// 作品が少ない時期でも帯が途切れないよう、画面幅を超える数まで繰り返して並べる
+const MIN_TICKER_ITEMS = 24;
+const repeat = Math.ceil(MIN_TICKER_ITEMS / Math.max(thisSeasonAnimes.length, 1));
+const tickerItems = Array.from({ length: repeat }, () => thisSeasonAnimes).flat();
 ---
 
 <Layout 
   title="@tonosaki"
+  preloadImage="/kv.webp"
   description="@tonosakiの個人サイトです。SNSリンクやよく行く場所、今期視聴アニメなどの情報をまとめています。"
 >
-  <main class="px-4 pt-10 pb-16 sm:pt-14">
-    <div class="mx-auto max-w-3xl">
-      <section class="card relative mb-10 overflow-hidden p-6 sm:p-8">
-        <div
-          class="pointer-events-none absolute -right-20 -top-24 h-56 w-56 rounded-full opacity-70"
-          style="background: radial-gradient(circle, rgba(167,139,250,0.28) 0%, rgba(251,146,60,0.12) 42%, transparent 70%);"
-          aria-hidden="true"
-        ></div>
-        <div class="relative flex flex-col items-center gap-6 sm:flex-row sm:items-center sm:gap-8">
-          <div class="avatar-glow h-28 w-28 shrink-0 overflow-hidden rounded-full bg-surface sm:h-32 sm:w-32">
-            <img 
-              id="profile-avatar"
-              src="/icon-dev.webp" 
-              alt="Tonosakiのプロフィール写真" 
-              class="h-full w-full object-cover"
-              fetchpriority="high"
-              loading="eager"
-              width="128"
-              height="128"
-              decoding="async"
-            />
-          </div>
-          <div class="text-center sm:text-left">
-            <p class="mb-1 text-[0.7rem] tracking-[0.2em] text-muted">PERSONAL SITE</p>
-            <h1 class="text-3xl font-bold tracking-wide text-foreground sm:text-4xl">@tonosaki</h1>
-            <p class="mt-2 mb-5 text-sm text-muted">アニメと漫画と、あとは飯。</p>
-            <SnsLinks />
+  <main>
+    <section class="kv">
+      <div class="kv-tone tone" aria-hidden="true"></div>
+      <div class="kv-photo">
+        <img 
+          id="profile-avatar"
+          src="/kv.webp" 
+          alt="Tonosakiのプロフィール写真" 
+          fetchpriority="high"
+          loading="eager"
+          width="1200"
+          height="1200"
+          decoding="async"
+        />
+      </div>
+      <div class="kv-band" style="--x: 37.5%; --w: 4.5%; --x-sm: 20%; --w-sm: 5.5%; --c: var(--pink); --d: 0s" aria-hidden="true"></div>
+      <div class="kv-band" style="--x: 43%; --w: 0.9%; --x-sm: 27%; --w-sm: 1.6%; --c: var(--amber); --d: 0.12s" aria-hidden="true"></div>
+      <div class="kv-band" style="--x: 90%; --w: 3%; --x-sm: 104%; --w-sm: 6%; --c: var(--violet); --d: 0.2s" aria-hidden="true"></div>
+
+      <p class="kv-copy"><span>アニメと漫画と、</span><span>あとは飯。</span></p>
+      <h1 class="kv-logo display">@tonosaki</h1>
+      <div class="kv-sns"><SnsLinks /></div>
+    </section>
+
+    {thisSeasonAnimes.length > 0 && (
+      <div class="flex bg-pink text-night" aria-hidden="true">
+        <span class="display z-10 flex shrink-0 items-center bg-night px-6 text-3xl leading-none text-white uppercase">On Air</span>
+        <div class="min-w-0 flex-1 overflow-hidden py-3.5">
+          <div class="ticker" style={`animation-duration: ${tickerItems.length * 6}s`}>
+            {[0, 1].map(() => (
+              <div class="flex shrink-0">
+                {tickerItems.map((anime) => <span class="px-6 font-bold whitespace-nowrap">{anime.label.trim()}</span>)}
+              </div>
+            ))}
           </div>
         </div>
-      </section>
+      </div>
+    )}
 
-      <div class="space-y-10">
-        <PagesLinks />
+    <PagesLinks />
+
+    <div class="px-4 py-20 sm:py-28">
+      <div class="mx-auto max-w-6xl">
         <ToolsLinks />
       </div>
     </div>
@@ -53,7 +70,7 @@ import Layout from '../layouts/Layout.astro';
   if (avatar instanceof HTMLImageElement) {
     const showFallback = () => {
       const fallback = document.createElement('span');
-      fallback.className = 'flex h-full items-center justify-center text-muted text-4xl';
+      fallback.className = 'flex h-full items-center justify-center text-9xl';
       fallback.textContent = '🐱';
       avatar.replaceWith(fallback);
     };

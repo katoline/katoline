@@ -6,12 +6,15 @@ interface Props {
   title?: string;
   description?: string;
   ogType?: 'website' | 'article';
+  /** 最初に見える大きな画像。先読みして表示を早める */
+  preloadImage?: string;
 }
 
 const {
   title = '@tonosaki',
   description = '@tonosakiの個人サイトです。',
   ogType = 'website',
+  preloadImage,
 } = Astro.props;
 
 // サイト内リンク（/habitats など）に合わせ、トップ以外は末尾スラッシュを外す
@@ -21,7 +24,8 @@ const ogImage = new URL('/og.png', Astro.site);
 
 const year = new Date().getFullYear();
 
-const fontHref = 'https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap';
+const fontHref =
+  'https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@1,800&family=Noto+Sans+JP:wght@400;700;900&display=swap';
 
 // is:inline は Astro の自動ハッシュ収集の対象外なので、出力する文字列そのものを登録する。
 const themeInitScript = `(function() {
@@ -30,7 +34,7 @@ const themeInitScript = `(function() {
   var theme = savedTheme === 'light' ? 'light' : 'dark';
   document.documentElement.setAttribute('data-theme', theme);
   var meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute('content', theme === 'light' ? '#f4f0ea' : '#0b0b0d');
+  if (meta) meta.setAttribute('content', theme === 'light' ? '#fbf9ff' : '#120b24');
 })();`;
 const themeInitDigest = await crypto.subtle.digest(
   'SHA-256',
@@ -62,8 +66,8 @@ Astro.csp?.insertScriptHash({
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="@tonosaki（katoline.com）" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="theme-color" content="#0b0b0d" />
-    <link rel="preload" as="image" href="/icon-dev.webp" fetchpriority="high" />
+    <meta name="theme-color" content="#120b24" />
+    {preloadImage && <link rel="preload" as="image" href={preloadImage} fetchpriority="high" />}
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href={fontHref} rel="stylesheet" />
@@ -76,13 +80,13 @@ Astro.csp?.insertScriptHash({
       <slot />
     </div>
     <footer class="px-4 pt-6 pb-10">
-      <p class="mx-auto max-w-3xl border-t border-border pt-6 text-center text-xs tracking-wide text-subtle">
+      <p class="mx-auto max-w-6xl text-xs text-subtle">
         © {year} @tonosaki
       </p>
     </footer>
     <script>
       (function() {
-        var THEME_COLOR = { dark: '#0b0b0d', light: '#f4f0ea' };
+        var THEME_COLOR = { dark: '#120b24', light: '#fbf9ff' };
         var toggle = document.getElementById('theme-toggle');
         if (!toggle) return;
         toggle.addEventListener('click', function() {
