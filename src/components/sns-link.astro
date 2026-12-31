@@ -30,18 +30,17 @@ const snsLinks: SnsLinkItem[] = [
 ];
 ---
 
-<nav class="flex flex-wrap justify-center gap-2 sm:justify-start" aria-label="SNSリンク">
+<nav class="flex gap-2" aria-label="SNSリンク">
   {snsLinks.map((link) => (
     <a
       href={link.url}
       target="_blank"
       rel="noopener noreferrer"
-      aria-label={`${link.name}（新しいタブで開く）`}
       title={link.name}
-      class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-border text-foreground transition-all duration-200 hover:-translate-y-0.5 hover:border-accent hover:text-accent hover:shadow-[0_8px_20px_-12px_var(--accent)]"
+      class="slant flex h-11 w-12 items-center justify-center bg-white text-night transition-colors hover:bg-amber"
     >
       <svg
-        class="h-4 w-4"
+        class="unslant h-5 w-5"
         viewBox="0 0 24 24"
         xmlns="http://www.w3.org/2000/svg"
         fill="currentColor"
@@ -53,6 +52,7 @@ const snsLinks: SnsLinkItem[] = [
           <path d={link.iconPath} />
         ) : null}
       </svg>
+      <span class="sr-only">{link.name}（新しいタブで開く）</span>
     </a>
   ))}
 </nav>

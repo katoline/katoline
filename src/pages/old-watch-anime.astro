@@ -10,33 +10,39 @@ import Layout from '../layouts/Layout.astro';
 >
   <ListPageLayout
     title="今まで視聴したアニメ、漫画一覧"
+    en="Archive"
     backHref="/"
     description="今まで視聴したアニメ、漫画の一覧です。"
   >
-    <form id="anime-search-form" class="card mb-4 p-4 sm:p-5">
-      <div class="flex items-baseline justify-between gap-3">
-        <label class="text-sm text-muted" for="anime-search">
+    <div class="grid grid-cols-1 gap-x-12 gap-y-8 md:grid-cols-[14rem_minmax(0,1fr)]">
+      <form id="anime-search-form" class="self-start md:sticky md:top-24">
+        <p aria-live="polite" aria-atomic="true">
+          <span id="search-count" class="display text-8xl text-accent">{OldWatchAnimes.length}</span>
+          <span class="ml-1 text-sm font-bold">件</span>
+        </p>
+        <label class="mt-6 block text-sm font-bold" for="anime-search">
           アニメ、漫画名で検索
         </label>
-        <p id="search-count" class="text-xs text-muted" aria-live="polite">{OldWatchAnimes.length}件</p>
-      </div>
-      <input
-        id="anime-search"
-        type="text"
-        placeholder="タイトルを入力"
-        class="mt-3 w-full rounded-xl border border-border bg-background px-3 py-2.5 text-sm text-foreground placeholder:text-subtle transition-colors focus:border-accent focus:outline-none"
-      />
-    </form>
+        <input
+          id="anime-search"
+          type="text"
+          placeholder="タイトルを入力"
+          class="mt-2 w-full border-b-2 border-foreground bg-surface px-3 py-3 text-foreground placeholder:text-subtle focus:border-accent"
+        />
+      </form>
 
-    <p id="search-empty" class="mb-4 hidden text-sm text-muted">該当するタイトルがありません</p>
+      <div>
+        <p id="search-empty" class="hidden text-muted">該当するタイトルがありません</p>
 
-    <ul id="anime-list" class="card divide-y divide-border p-2">
+        <ul id="anime-list" class="grid grid-cols-1 gap-x-10 border-t border-border sm:grid-cols-2">
       {OldWatchAnimes.map((anime) => (
-        <li class="wrap-break-word rounded-xl px-3 py-2.5 text-foreground">
+        <li class="min-w-0 wrap-break-word border-b border-border py-3.5 text-foreground">
           {anime}
         </li>
       ))}
-    </ul>
+        </ul>
+      </div>
+    </div>
   </ListPageLayout>
 </Layout>
 
@@ -67,7 +73,7 @@ import Layout from '../layouts/Layout.astro';
         });
 
         if (count) {
-          count.textContent = `${visible}件`;
+          count.textContent = String(visible);
         }
         if (empty) {
           empty.classList.toggle('hidden', visible !== 0);

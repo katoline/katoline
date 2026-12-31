@@ -1,40 +1,69 @@
 ---
 interface Props {
   title: string;
+  /** 見出し帯に大きく置く英字。飾りなので読み上げない */
+  en: string;
   backHref?: string;
   backLabel?: string;
   description?: string;
+  /** 記事タイトルのように長い見出しは、日本語を主役にする */
+  longTitle?: boolean;
 }
 
-const { title, backHref = '/', backLabel = 'ホーム', description } = Astro.props;
+const {
+  title,
+  en,
+  backHref = '/',
+  backLabel = 'ホーム',
+  description,
+  longTitle = false,
+} = Astro.props;
 ---
 
-<main class="px-4 pt-8 pb-16 sm:pt-10">
-  <div class="mx-auto max-w-3xl">
-    {backHref && (
-      <a
-        href={backHref}
-        class="mb-6 inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-3 py-1.5 text-sm text-muted transition-colors hover:border-accent hover:text-foreground"
-      >
-        <span aria-hidden="true">←</span>
-        {backLabel}
-      </a>
-    )}
+<main class="pb-24">
+  <header class="page-head">
+    <div class="page-head-tone tone" aria-hidden="true"></div>
+    <div class="page-head-band" style="--x: 84%; --x-sm: 90%; --w: 9%; --c: var(--pink)" aria-hidden="true"></div>
+    <div class="page-head-band" style="--x: 94.5%; --x-sm: 101%; --w: 1.6%; --c: var(--amber)" aria-hidden="true"></div>
 
-    <h1 class="text-3xl font-bold tracking-wide text-foreground">
-      {title}
-    </h1>
+    <div class="px-4">
+      <div class="mx-auto max-w-6xl pt-6 pb-10 sm:pb-14">
+        <a href={backHref} class="inline-block py-1 text-sm font-bold underline-offset-4 hover:underline">
+          <span aria-hidden="true">←</span>
+          {backLabel}
+        </a>
 
-    <slot name="meta" />
+        <p
+          class:list={[
+            'display mt-10 uppercase',
+            longTitle ? 'text-5xl sm:text-6xl' : 'text-[clamp(5rem,17vw,12rem)]',
+          ]}
+          aria-hidden="true"
+        >
+          {en}
+        </p>
+        {/* 右側の帯に文字が重ならないよう、広い画面以外では余白を取る */}
+        <div class="pr-[26%] xl:pr-0">
+        <h1
+          class:list={[
+            'mt-5 font-black text-balance [word-break:auto-phrase]',
+            longTitle ? 'max-w-4xl text-2xl leading-snug sm:text-4xl sm:leading-snug' : 'text-2xl leading-tight sm:text-3xl',
+          ]}
+        >
+          {title}
+        </h1>
 
-    {description && (
-      <p class="mt-3 mb-8 max-w-2xl text-muted leading-relaxed">
-        {description}
-      </p>
-    )}
+        <slot name="meta" />
 
-    {!description && <div class="mb-8"></div>}
+        {description && <p class="mt-3 max-w-2xl">{description}</p>}
+        </div>
+      </div>
+    </div>
+  </header>
 
-    <slot />
+  <div class="px-4 pt-12 sm:pt-16">
+    <div class="mx-auto max-w-6xl">
+      <slot />
+    </div>
   </div>
 </main>

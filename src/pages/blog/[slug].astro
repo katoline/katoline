@@ -27,16 +27,18 @@ const { Content } = await render(post);
 <Layout title={pageTitle} description={description ?? title} ogType="article">
   <ListPageLayout
     title={title}
+    en="Blog"
     backHref="/blog"
     backLabel="ブログ"
+    longTitle
   >
     {date && (
-      <p slot="meta" class="mt-2 text-sm text-muted">
+      <p slot="meta" class="mt-2 text-sm font-bold">
         {date.toLocaleDateString('ja-JP', { timeZone: 'UTC' })}
       </p>
     )}
 
-    <article class="card prose max-w-none p-6 sm:p-8">
+    <article class="prose mx-auto max-w-3xl">
       <Content components={{ Details }} />
     </article>
   </ListPageLayout>

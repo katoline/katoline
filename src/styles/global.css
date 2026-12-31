@@ -4,30 +4,36 @@
 :root,
 [data-theme="dark"] {
   color-scheme: dark;
-  --background: #0b0b0d;
-  --foreground: #f4f1ec;
-  --muted: #9a948c;
-  --subtle: #6f6a64;
-  --border: #2a2826;
-  --surface: #141316;
-  --surface-hover: rgba(255, 255, 255, 0.045);
-  --accent: #e8a07a;
-  --accent-fg: #0b0b0d;
-  --shadow: 0 0 0 1px rgba(255, 255, 255, 0.04);
+  --background: #120b24;
+  --foreground: #f6f2ff;
+  --muted: #b6a9d2;
+  --subtle: #9789b8;
+  --border: #35285a;
+  --surface: #1d1338;
+  --accent: #ff6ba6;
+  --accent-fg: #120b24;
 }
 
 [data-theme="light"] {
   color-scheme: light;
-  --background: #f4f0ea;
-  --foreground: #1a1714;
-  --muted: #5f574e;
-  --subtle: #736b61;
-  --border: #e6dfd4;
-  --surface: #fffcf8;
-  --surface-hover: rgba(28, 22, 16, 0.04);
-  --accent: #ad4c2d;
-  --accent-fg: #fffdf8;
-  --shadow: 0 1px 2px rgba(40, 30, 20, 0.04), 0 12px 32px rgba(40, 30, 20, 0.06);
+  --background: #fbf9ff;
+  --foreground: #180d30;
+  --muted: #5d5077;
+  --subtle: #6f6289;
+  --border: #dcd2ee;
+  --surface: #ffffff;
+  --accent: #c81461;
+  --accent-fg: #ffffff;
+}
+
+/* 写真の部屋の明かりから取った 4 色。両テーマ共通で、面の色に使う */
+:root {
+  --night: #120b24;
+  --violet: #6438e8;
+  --pink: #ff4a90;
+  --amber: #ffb224;
+  /* 画面全体の斜めの角度。帯・写真・札はすべてこれに揃える */
+  --slant: -14deg;
 }
 
 @theme inline {
@@ -37,12 +43,16 @@
   --color-subtle: var(--subtle);
   --color-border: var(--border);
   --color-surface: var(--surface);
-  --color-surface-hover: var(--surface-hover);
   --color-accent: var(--accent);
+  --color-night: var(--night);
+  --color-violet: var(--violet);
+  --color-pink: var(--pink);
+  --color-amber: var(--amber);
 }
 
 @theme {
   --font-sans: "Noto Sans JP", "Noto Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Barlow Condensed", "Noto Sans JP", ui-sans-serif, system-ui, sans-serif;
 }
 
 html {
@@ -75,6 +85,12 @@ body {
   outline-offset: 2px;
 }
 
+/* 固定配色の面では、アクセント色の枠が埋もれるため明るい色に替える */
+.kv :focus-visible,
+.page-head :focus-visible {
+  outline-color: #fff;
+}
+
 .theme-icon-sun {
   display: block;
 }
@@ -103,18 +119,365 @@ body {
   );
 }
 
-.card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 1.25rem;
-  box-shadow: var(--shadow);
+/* 欧文の大見出し。公式サイトの英字ロゴのように、斜体の幅狭書体を詰めて置く */
+.display {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 800;
+  line-height: 0.8;
+  letter-spacing: -0.01em;
 }
 
-.avatar-glow {
-  box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.08),
-    0 12px 40px -12px rgba(167, 139, 250, 0.45),
-    0 8px 28px -10px rgba(251, 146, 60, 0.35);
+/* 漫画のトーン。地の色に薄く重ねる */
+.tone {
+  background-image: radial-gradient(currentcolor 22%, transparent 24%);
+  background-size: 9px 9px;
+}
+
+/* 斜めの札。中身は .unslant で正立に戻す */
+.slant {
+  transform: skewX(var(--slant));
+}
+
+.unslant {
+  transform: skewX(calc(var(--slant) * -1));
+}
+
+/* ---- キービジュアル（テーマによらず夜の色で固定） ---- */
+.kv {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  height: clamp(35rem, calc(100svh - 7.5rem), 54rem);
+  background: var(--night);
+  color: #fff;
+}
+
+.kv-tone {
+  position: absolute;
+  inset: 0 45% 0 0;
+  z-index: -3;
+  color: #2c1a5c;
+}
+
+.kv-photo {
+  position: absolute;
+  inset: 0 -9% 0 40%;
+  z-index: -2;
+  overflow: hidden;
+  transform: skewX(var(--slant));
+}
+
+.kv-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 30% 72%;
+  transform: skewX(calc(var(--slant) * -1)) scale(1.26);
+}
+
+.kv-band {
+  position: absolute;
+  inset: 0 auto 0 var(--x);
+  z-index: -1;
+  width: var(--w);
+  background: var(--c);
+  transform: skewX(var(--slant));
+}
+
+.kv-copy {
+  position: absolute;
+  top: 9%;
+  left: max(1.25rem, calc(50vw - 36rem));
+  display: flex;
+  /* 縦書きでは column が右から左への並びになる */
+  flex-direction: column;
+  gap: 0.6rem;
+  writing-mode: vertical-rl;
+  /* 背の低い画面でも下のロゴに重ならないよう、高さでも抑える */
+  font-size: min(clamp(1.5rem, 1rem + 1.6vw, 2.5rem), 4svh);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: 0.06em;
+}
+
+.kv-copy span {
+  height: max-content;
+  padding: 0.7em 0.38em;
+  white-space: nowrap;
+  background: #fff;
+  color: var(--night);
+}
+
+.kv-copy span:last-child {
+  margin-top: 3.2em;
+  background: var(--pink);
+}
+
+.kv-logo {
+  position: absolute;
+  bottom: 1.6rem;
+  left: max(1rem, calc(50vw - 36.5rem));
+  font-size: min(19.5vw, 18.5rem);
+}
+
+.kv-sns {
+  position: absolute;
+  top: 1.75rem;
+  right: max(1.25rem, calc(50vw - 36rem));
+}
+
+@media (width < 48rem) {
+  .kv-photo {
+    inset: 0 -40% 0 24%;
+  }
+
+  .kv-photo img {
+    object-position: 42% 38%;
+  }
+
+  .kv-logo {
+    font-size: 23.5vw;
+  }
+
+  .kv-band {
+    left: var(--x-sm);
+    width: var(--w-sm);
+  }
+}
+
+/* ---- 下層ページの見出し帯（こちらもテーマによらず固定） ---- */
+.page-head {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--violet);
+  color: #fff;
+}
+
+.page-head-tone {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  opacity: 0.16;
+  mask-image: linear-gradient(100deg, transparent 30%, #000);
+}
+
+.page-head-band {
+  position: absolute;
+  inset: 0 auto 0 var(--x);
+  z-index: -1;
+  width: var(--w);
+  background: var(--c);
+  transform: skewX(var(--slant));
+}
+
+@media (width < 40rem) {
+  .page-head-band {
+    left: var(--x-sm);
+  }
+}
+
+/* ---- 4 枚の斜めパネル ---- */
+.panels {
+  display: flex;
+  gap: 0.6rem;
+  height: 30rem;
+  /* 斜めにした両端の三角の隙間を、画面の外へ逃がす */
+  margin-inline: -4.5rem;
+}
+
+.panel {
+  position: relative;
+  flex: 1 1 0;
+  overflow: hidden;
+  background: var(--c);
+  color: var(--ink);
+  transform: skewX(var(--slant));
+  transition: flex-grow 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* パネルは外側が切り抜かれるので、枠を内側に描く */
+.panel:focus-visible {
+  outline: 4px solid var(--ink);
+  outline-offset: -10px;
+}
+
+.panel:first-child {
+  flex-grow: 1.25;
+}
+
+.panel:last-child {
+  flex-grow: 1.25;
+}
+
+.panel-tone {
+  position: absolute;
+  inset: 45% 0 0;
+  opacity: 0.13;
+  mask-image: linear-gradient(transparent, #000);
+}
+
+.panel-body {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  padding: 2rem 0;
+  transform: skewX(calc(var(--slant) * -1));
+}
+
+.panel-name {
+  writing-mode: vertical-rl;
+  translate: 1.6rem 0;
+  font-size: 1.9rem;
+  font-weight: 900;
+  line-height: 1.1;
+  letter-spacing: 0.04em;
+}
+
+.panel-count {
+  translate: -2.4rem 0;
+  font-size: clamp(4.5rem, 9.5vw, 7.5rem);
+}
+
+/* 両端は画面外へ逃がした分だけ、中身を内側へ寄せる */
+@media (width >= 48rem) {
+  .panel:first-child .panel-body {
+    padding-left: 4.5rem;
+  }
+
+  .panel:last-child .panel-body {
+    padding-right: 4.5rem;
+  }
+}
+
+@media (hover: hover) {
+  .panel:hover {
+    flex-grow: 1.7;
+  }
+}
+
+@media (width < 48rem) {
+  .panels {
+    flex-direction: column;
+    height: auto;
+    margin-inline: -1.5rem;
+  }
+
+  .panel {
+    flex: none;
+    height: 6.5rem;
+  }
+
+  .panel-body {
+    flex-direction: row;
+    align-items: center;
+    padding: 0 3.25rem;
+  }
+
+  .panel-name {
+    writing-mode: horizontal-tb;
+    translate: none;
+    font-size: 1.35rem;
+  }
+
+  .panel-count {
+    translate: none;
+    font-size: 4.5rem;
+  }
+}
+
+/* 作品名を横に流す帯。同じ列を 2 つ並べ、半分動かして継ぎ目なく繰り返す */
+.ticker {
+  display: flex;
+  width: max-content;
+  animation: ticker linear infinite;
+}
+
+:hover > .ticker {
+  animation-play-state: paused;
+}
+
+@keyframes ticker {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* 開いた瞬間の一度きりの演出：帯が走り、写真が開き、文字が入る */
+@media (prefers-reduced-motion: no-preference) {
+  .kv-photo {
+    animation: kv-open 0.9s 0.15s cubic-bezier(0.7, 0, 0.15, 1) backwards;
+  }
+
+  .kv-band {
+    animation: kv-drop 0.7s var(--d) cubic-bezier(0.7, 0, 0.15, 1) backwards;
+  }
+
+  .kv-copy span {
+    animation: kv-wipe 0.5s 0.75s cubic-bezier(0.7, 0, 0.15, 1) backwards;
+  }
+
+  .kv-copy span:last-child {
+    animation-delay: 0.95s;
+  }
+
+  .kv-logo {
+    animation: kv-slide 0.7s 0.6s cubic-bezier(0.15, 0.85, 0.2, 1) backwards;
+  }
+
+  /* 対応ブラウザだけ、画面に入った節を横から差し込む。非対応なら最初から見えている */
+  @supports (animation-timeline: view()) {
+    .enter {
+      animation: enter linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 45%;
+    }
+  }
+}
+
+@keyframes kv-open {
+  from {
+    clip-path: inset(0 0 100%);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes kv-drop {
+  from {
+    clip-path: inset(100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes kv-wipe {
+  from {
+    clip-path: inset(0 0 100%);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes kv-slide {
+  from {
+    opacity: 0;
+    transform: translateX(-6rem);
+  }
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateX(-3rem);
+  }
 }
 
 .prose {
@@ -135,6 +498,11 @@ body {
   font-weight: 700;
   letter-spacing: 0.01em;
   line-height: 1.4;
+}
+
+.prose h2 {
+  padding-bottom: 0.4rem;
+  border-bottom: 1px solid var(--border);
 }
 
 .prose h1 {
@@ -183,7 +551,7 @@ body {
   background-color: var(--surface);
   border: 1px solid var(--border);
   padding: 0.12rem 0.35rem;
-  border-radius: 0.35rem;
+  border-radius: 0.2rem;
 }
 
 .prose pre {
@@ -195,7 +563,7 @@ body {
   border: 1px solid var(--border);
   color: var(--foreground);
   padding: 0.95rem 1.1rem;
-  border-radius: 0.9rem;
+  border-radius: 0.75rem;
   overflow-x: auto;
   margin: 1rem 0;
   line-height: 1.6;
@@ -249,7 +617,7 @@ body {
   max-width: 100%;
   height: auto;
   margin: 1rem 0;
-  border-radius: 0.9rem;
+  border-radius: 0.75rem;
 }
 
 .prose details {
@@ -257,7 +625,7 @@ body {
   border: 1px solid var(--border);
   background-color: var(--surface);
   padding: 0.75rem 1rem;
-  border-radius: 0.9rem;
+  border-radius: 0.75rem;
 }
 
 .prose summary {
@@ -270,7 +638,7 @@ body {
   margin-bottom: 0.5rem;
 }
 
-/* biome-ignore-start lint/complexity/noImportantStyles: 動きを減らす設定ではコンポーネントの transition / hover 移動のユーティリティより必ず優先させる */
+/* biome-ignore-start lint/complexity/noImportantStyles: 動きを減らす設定ではコンポーネントの transition / hover 移動の指定より必ず優先させる */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -279,11 +647,6 @@ body {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
-  }
-
-  *:hover {
-    transform: none !important;
-    translate: none !important;
   }
 }
 /* biome-ignore-end lint/complexity/noImportantStyles: 同上 */
